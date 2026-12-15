@@ -67,7 +67,7 @@
           padding:16px 14px 10px; overflow-x:auto}
   .figrow{display:flex; gap:26px; align-items:flex-start}
   .figcol{flex:1 1 0; min-width:0}
-  .figcol h3{font-size:13px; font-weight:600; letter-spacing:.02em; padding:0 0 8px 2px}
+  .figcol h3{font-size:13px; font-weight:600; letter-spacing:.02em; padding:0 0 8px 2px; color:#333333}
   .figcol h3 .swatch{display:inline-block; width:22px; height:3px; vertical-align:middle;
                      margin-right:8px; border-radius:2px}
   .figbox svg{display:block; width:100%; height:auto; cursor:crosshair}
@@ -675,7 +675,7 @@ function renderPanel(rowsData, rowCfg, side, rowIdx, parts){
 }
 
 const VIEWBOX = (() => {
-  const x0 = FX(AX.left.x0) - 96*PT;
+  const x0 = FX(AX.left.x0) - 118*PT;  // y label (at -78pt, bold 28pt) needs ~-100pt plus a margin
   // room for the right panel's last tick label, which overhangs its right edge
   const x1 = FX(AX.right.x1) + 40*PT;
   const y0 = FY(ROW_Y[0].left.y1) - 12*PT;
