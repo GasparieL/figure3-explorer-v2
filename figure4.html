@@ -45,11 +45,11 @@
   .seg button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent); font-weight:600}
   .seg button:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 
-  .figbox{background:var(--panel); border:1px solid var(--rule); border-radius:3px;
+  .figbox{background:#ffffff; border:1px solid var(--rule); border-radius:3px;
           padding:16px 14px 10px; overflow-x:auto}
   .figrow{display:flex; gap:26px; align-items:flex-start}
   .figcol{flex:1 1 0; min-width:0}
-  .figcol h3{font-size:13px; font-weight:600; padding:0 0 8px 2px}
+  .figcol h3{font-size:13px; font-weight:600; padding:0 0 8px 2px; color:#333333}
   .figcol h3 .swatch{display:inline-block; width:22px; height:3px; vertical-align:middle;
                      margin-right:8px; border-radius:2px}
   .figbox svg{display:block; width:100%; height:auto; cursor:crosshair}
@@ -281,9 +281,9 @@ const FS_LABEL = 28 * PT, FS_TICK = 26 * PT;
 const LW_SPINE = 5 * PT, LW_MODEL = 5 * PT, LW_ROLL_SIDE = 1 * PT, LW_ROLL_MID = 2 * PT;
 
 const PANEL_CFG = {
-  distractor: { label:'LTM for Visual Inputs (4c)', yLabel:'LTM Accuracy (% Correct)',
+  distractor: { label:'LTM for Visual Inputs (4c)', yLabel:'LTM Accuracy\n(% Correct)',
     yLimits:[0.30,0.60], yTick:0.05, xLimits:[-1.4,1.4], xTick:0.4 },
-  non_distractor: { label:'LTM for WM samples (4d)', yLabel:'LTM Accuracy (% Correct)',
+  non_distractor: { label:'LTM for WM samples (4d)', yLabel:'LTM Accuracy\n(% Correct)',
     yLimits:[0.72,0.84], yTick:0.02, xLimits:[-1.3,1.3], xTick:0.4 },
 };
 const X_BUFFER = 0.05;
@@ -454,16 +454,22 @@ function drawSeries(parts,S,series,color,lw){
 
 function renderPanel(datas, cfg, side, parts){
   const S=scalesFor(side,cfg), {px0,px1,yTop,yBase}=S, isMid=side==='middle';
-  parts.push(`<rect x="${px0}" y="${yTop}" width="${px1-px0}" height="${yBase-yTop}" fill="${isMid?MIDDLE_FACE:'var(--panel)'}"/>`);
+  parts.push(`<rect x="${px0}" y="${yTop}" width="${px1-px0}" height="${yBase-yTop}" fill="${isMid?MIDDLE_FACE:'#ffffff'}"/>`);
   const cid=`c${clipSeq++}`;
   parts.push(`<clipPath id="${cid}"><rect x="${px0}" y="${yTop}" width="${px1-px0}" height="${yBase-yTop}"/></clipPath>`);
   parts.push(`<g clip-path="url(#${cid})">`);
-  if(isMid) parts.push(`<line x1="${S.sx(0)}" x2="${S.sx(0)}" y1="${yTop}" y2="${yBase}" stroke="grey" stroke-opacity="0.7" stroke-width="${3*PT}" stroke-dasharray="${6*PT} ${5*PT}"/>`);
+  if(isMid) parts.push(`<line x1="${S.sx(0)}" x2="${S.sx(0)}" y1="${yTop}" y2="${yBase}" stroke="grey" stroke-opacity="0.7" stroke-width="${3*PT}" stroke-dasharray="${3.7*3*PT} ${1.6*3*PT}"/>`);
   for(const d of datas){
     drawSeries(parts,S, isMid ? d.row.middle : d.row.sides[side].roll, d.color, isMid?LW_ROLL_MID:LW_ROLL_SIDE);
     if(!isMid){
       const f=d.row.sides[side].fit;
-      if(f) parts.push(`<polyline points="${f.x.map((v,i)=>`${S.sx(v).toFixed(2)},${S.sy(f.y[i]).toFixed(2)}`).join(' ')}" fill="none" stroke="${d.color}" stroke-width="${LW_MODEL}" stroke-linecap="round" stroke-linejoin="round"/>`);
+      // figure4d draws its two-stage "WM competition" curve dashed (linestyle='--',
+      // linewidth=6, alpha=0.8); figure4c draws its |x| fit solid at linewidth 5.
+      const dashed=currentPanel==='non_distractor';
+      const fitStyle=dashed
+        ? `stroke-width="${6*PT}" stroke-opacity="0.8" stroke-dasharray="${3.7*6*PT} ${1.6*6*PT}" stroke-linecap="butt"`
+        : `stroke-width="${LW_MODEL}" stroke-linecap="round"`;
+      if(f) parts.push(`<polyline points="${f.x.map((v,i)=>`${S.sx(v).toFixed(2)},${S.sy(f.y[i]).toFixed(2)}`).join(' ')}" fill="none" stroke="${d.color}" ${fitStyle} stroke-linejoin="round"/>`);
     }
   }
   parts.push(`</g>`);
@@ -472,27 +478,35 @@ function renderPanel(datas, cfg, side, parts){
     parts.push(`<rect x="${px0}" y="${yTop}" width="${px1-px0}" height="${yBase-yTop}" fill="none" stroke="${datas.length>1?FRAME_COLOR:datas[0].frame}" stroke-width="${LW_SPINE}"/>`);
     return;
   }
-  parts.push(`<line x1="${px0}" x2="${px1}" y1="${yBase}" y2="${yBase}" stroke="var(--spine)" stroke-width="${LW_SPINE}"/>`);
+  parts.push(`<line x1="${px0}" x2="${px1}" y1="${yBase}" y2="${yBase}" stroke="#B8B8B8" stroke-width="${LW_SPINE}"/>`);
   if(side==='left'){
-    parts.push(`<line x1="${px0}" x2="${px0}" y1="${yTop}" y2="${yBase}" stroke="var(--spine)" stroke-width="${LW_SPINE}"/>`);
+    parts.push(`<line x1="${px0}" x2="${px0}" y1="${yTop}" y2="${yBase}" stroke="#B8B8B8" stroke-width="${LW_SPINE}"/>`);
     for(let t=Math.ceil(cfg.yLimits[0]/cfg.yTick)*cfg.yTick; t<=cfg.yLimits[1]+1e-9; t+=cfg.yTick){
-      parts.push(`<line x1="${px0-7*PT}" x2="${px0}" y1="${S.sy(t).toFixed(2)}" y2="${S.sy(t).toFixed(2)}" stroke="var(--spine)" stroke-width="${2*PT}"/>`);
-      parts.push(`<text x="${px0-12*PT}" y="${(S.sy(t)+FS_TICK*0.35).toFixed(2)}" text-anchor="end" font-size="${FS_TICK.toFixed(1)}" fill="var(--body)" font-family="var(--figfont)">${Math.round(t*100)}%</text>`);
+      parts.push(`<line x1="${px0-7*PT}" x2="${px0}" y1="${S.sy(t).toFixed(2)}" y2="${S.sy(t).toFixed(2)}" stroke="#B8B8B8" stroke-width="${2*PT}"/>`);
+      parts.push(`<text x="${px0-12*PT}" y="${(S.sy(t)+FS_TICK*0.35).toFixed(2)}" text-anchor="end" font-size="${FS_TICK.toFixed(1)}" fill="#000000" font-family="var(--figfont)">${Math.round(t*100)}%</text>`);
     }
-    parts.push(`<text transform="translate(${px0-78*PT},${((yTop+yBase)/2).toFixed(2)}) rotate(-90)" text-anchor="middle" font-size="${FS_LABEL.toFixed(1)}" font-weight="bold" fill="var(--ink)" font-family="var(--figfont)">${esc(cfg.yLabel)}</text>`);
+    // Two lines, placed as matplotlib places ylabel(labelpad=15) beside 26pt
+    // percent ticks: the block spans ~80-137pt left of the axis (shifted 5pt
+    // here because this page's tick labels sit 5pt further out).
+    const yLines=cfg.yLabel.split('\n'), LINE=1.2*FS_LABEL;
+    const xNear=px0-97*PT;                       // centre of the line nearest the axis
+    yLines.forEach((ln,k)=>{
+      const cx=xNear-(yLines.length-1-k)*LINE;
+      parts.push(`<text transform="translate(${cx.toFixed(2)},${((yTop+yBase)/2).toFixed(2)}) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="${FS_LABEL.toFixed(1)}" font-weight="bold" fill="#000000" font-family="var(--figfont)">${esc(ln)}</text>`);
+    });
   }
   const [xLo,xHi]=panelXRange(side,cfg);
   for(let t=Math.ceil(xLo/cfg.xTick)*cfg.xTick; t<=xHi+1e-9; t+=cfg.xTick){
     const tv=Math.abs(t)<1e-9?0:t;
-    parts.push(`<line x1="${S.sx(tv).toFixed(2)}" x2="${S.sx(tv).toFixed(2)}" y1="${yBase}" y2="${yBase+7*PT}" stroke="var(--spine)" stroke-width="${2*PT}"/>`);
-    parts.push(`<text x="${S.sx(tv).toFixed(2)}" y="${(yBase+7*PT+FS_TICK).toFixed(2)}" text-anchor="middle" font-size="${FS_TICK.toFixed(1)}" fill="var(--body)" font-family="var(--figfont)">${fmtX(tv)}</text>`);
+    parts.push(`<line x1="${S.sx(tv).toFixed(2)}" x2="${S.sx(tv).toFixed(2)}" y1="${yBase}" y2="${yBase+7*PT}" stroke="#B8B8B8" stroke-width="${2*PT}"/>`);
+    parts.push(`<text x="${S.sx(tv).toFixed(2)}" y="${(yBase+7*PT+FS_TICK).toFixed(2)}" text-anchor="middle" font-size="${FS_TICK.toFixed(1)}" fill="#000000" font-family="var(--figfont)">${fmtX(tv)}</text>`);
   }
-  const names=datas.map(d=>MODEL_LABEL[d.model]).join(' vs ');
-  parts.push(`<text x="${((px0+px1)/2).toFixed(2)}" y="${(yBase+15*PT+FS_TICK+FS_LABEL).toFixed(2)}" text-anchor="middle" font-size="${FS_LABEL.toFixed(1)}" font-weight="bold" fill="var(--ink)" font-family="var(--figfont)">Relative ${esc(names)} Similarity</text>`);
+  // No x-axis label: figure4c / figure4d_4b draw the side panels with show_xlabel=False.
 }
 
-const VIEWBOX=(()=>{ const x0=FX(AX.left.x0)-96*PT, x1=FX(AX.right.x1)+104*PT,
-  y0=FY(AX.left.y1)-12*PT, y1=FY(AX.left.y0)+15*PT+FS_TICK+FS_LABEL+12*PT;
+const VIEWBOX=(()=>{ const x0=FX(AX.left.x0)-160*PT,   // two-line y label reaches ~-142pt
+  x1=FX(AX.right.x1)+40*PT,                              // last tick label overhangs the right edge
+  y0=FY(AX.left.y1)-16*PT, y1=FY(AX.left.y0)+7*PT+FS_TICK+16*PT;
   return {x0,y0,w:x1-x0,h:y1-y0}; })();
 
 function figureSVG(models, compareColors){
