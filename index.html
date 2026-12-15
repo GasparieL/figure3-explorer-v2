@@ -63,7 +63,7 @@
   .seg button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent); font-weight:600}
   .seg button:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 
-  .figbox{background:var(--panel); border:1px solid var(--rule); border-radius:3px;
+  .figbox{background:#ffffff; border:1px solid var(--rule); border-radius:3px;
           padding:16px 14px 10px; overflow-x:auto}
   .figrow{display:flex; gap:26px; align-items:flex-start}
   .figcol{flex:1 1 0; min-width:0}
@@ -623,14 +623,14 @@ function renderPanel(rowsData, rowCfg, side, rowIdx, parts){
   const isMid = side === 'middle';
 
   // Face: the middle box is '#f8f8f8', the side panels are white.
-  parts.push(`<rect x="${px0}" y="${yTop}" width="${px1-px0}" height="${yBase-yTop}" fill="${isMid ? MIDDLE_FACE : 'var(--panel)'}"/>`);
+  parts.push(`<rect x="${px0}" y="${yTop}" width="${px1-px0}" height="${yBase-yTop}" fill="${isMid ? MIDDLE_FACE : '#ffffff'}"/>`);
 
   const clipId = `c-${rowCfg.key}-${side}-${rowIdx}-${(clipSeq++)}`;
   parts.push(`<clipPath id="${clipId}"><rect x="${px0}" y="${yTop}" width="${px1-px0}" height="${yBase-yTop}"/></clipPath>`);
   parts.push(`<g clip-path="url(#${clipId})">`);
 
   if (isMid){
-    parts.push(`<line x1="${S.sx(0)}" x2="${S.sx(0)}" y1="${yTop}" y2="${yBase}" stroke="grey" stroke-opacity="0.7" stroke-width="${3*PT}" stroke-dasharray="${6*PT} ${5*PT}"/>`);
+    parts.push(`<line x1="${S.sx(0)}" x2="${S.sx(0)}" y1="${yTop}" y2="${yBase}" stroke="grey" stroke-opacity="0.7" stroke-width="${3*PT}" stroke-dasharray="${3.7*3*PT} ${1.6*3*PT}"/>`);
   }
   for (const d of rowsData){
     const series = isMid ? d.row.middle : d.row.sides[side].roll;
@@ -651,37 +651,35 @@ function renderPanel(rowsData, rowCfg, side, rowIdx, parts){
 
   // Side panels: bottom spine always; left spine on the LEFT panel only
   // (create_three_panel_visualization hides the right panel's).
-  parts.push(`<line x1="${px0}" x2="${px1}" y1="${yBase}" y2="${yBase}" stroke="var(--spine)" stroke-width="${LW_SPINE}"/>`);
+  parts.push(`<line x1="${px0}" x2="${px1}" y1="${yBase}" y2="${yBase}" stroke="#B8B8B8" stroke-width="${LW_SPINE}"/>`);
   if (side === 'left')
-    parts.push(`<line x1="${px0}" x2="${px0}" y1="${yTop}" y2="${yBase}" stroke="var(--spine)" stroke-width="${LW_SPINE}"/>`);
+    parts.push(`<line x1="${px0}" x2="${px0}" y1="${yTop}" y2="${yBase}" stroke="#B8B8B8" stroke-width="${LW_SPINE}"/>`);
 
   if (side === 'left'){
     const [yLo_, yHi_] = yLimitsFor(rowCfg);
     for (let t = Math.ceil(yLo_/rowCfg.yTick)*rowCfg.yTick; t <= yHi_ + 1e-9; t += rowCfg.yTick){
       const label = rowCfg.pct ? `${Math.round(t*100)}%` : String(Math.round(t));
-      parts.push(`<line x1="${px0-7*PT}" x2="${px0}" y1="${S.sy(t).toFixed(2)}" y2="${S.sy(t).toFixed(2)}" stroke="var(--spine)" stroke-width="${2*PT}"/>`);
-      parts.push(`<text x="${px0-12*PT}" y="${(S.sy(t)+FS_TICK*0.35).toFixed(2)}" text-anchor="end" font-size="${FS_TICK.toFixed(1)}" fill="var(--body)" font-family="var(--figfont)">${label}</text>`);
+      parts.push(`<line x1="${px0-7*PT}" x2="${px0}" y1="${S.sy(t).toFixed(2)}" y2="${S.sy(t).toFixed(2)}" stroke="#B8B8B8" stroke-width="${2*PT}"/>`);
+      parts.push(`<text x="${px0-12*PT}" y="${(S.sy(t)+FS_TICK*0.35).toFixed(2)}" text-anchor="end" font-size="${FS_TICK.toFixed(1)}" fill="#000000" font-family="var(--figfont)">${label}</text>`);
     }
-    parts.push(`<text transform="translate(${px0-78*PT},${((yTop+yBase)/2).toFixed(2)}) rotate(-90)" text-anchor="middle" font-size="${FS_LABEL.toFixed(1)}" font-weight="bold" fill="var(--ink)" font-family="var(--figfont)">${esc(rowCfg.yLabel)}</text>`);
+    parts.push(`<text transform="translate(${px0-78*PT},${((yTop+yBase)/2).toFixed(2)}) rotate(-90)" text-anchor="middle" font-size="${FS_LABEL.toFixed(1)}" font-weight="bold" fill="#000000" font-family="var(--figfont)">${esc(rowCfg.yLabel)}</text>`);
   }
 
   const [xLo, xHi] = panelXRange(side);
   for (let t = Math.ceil(xLo/X_TICK)*X_TICK; t <= xHi + 1e-9; t += X_TICK){
     const tv = Math.abs(t) < 1e-9 ? 0 : t;
-    parts.push(`<line x1="${S.sx(tv).toFixed(2)}" x2="${S.sx(tv).toFixed(2)}" y1="${yBase}" y2="${yBase+7*PT}" stroke="var(--spine)" stroke-width="${2*PT}"/>`);
-    parts.push(`<text x="${S.sx(tv).toFixed(2)}" y="${(yBase+7*PT+FS_TICK).toFixed(2)}" text-anchor="middle" font-size="${FS_TICK.toFixed(1)}" fill="var(--body)" font-family="var(--figfont)">${fmtX(tv)}</text>`);
+    parts.push(`<line x1="${S.sx(tv).toFixed(2)}" x2="${S.sx(tv).toFixed(2)}" y1="${yBase}" y2="${yBase+7*PT}" stroke="#B8B8B8" stroke-width="${2*PT}"/>`);
+    parts.push(`<text x="${S.sx(tv).toFixed(2)}" y="${(yBase+7*PT+FS_TICK).toFixed(2)}" text-anchor="middle" font-size="${FS_TICK.toFixed(1)}" fill="#000000" font-family="var(--figfont)">${fmtX(tv)}</text>`);
   }
-  const names = rowsData.map(d => MODEL_LABEL[d.model]).join(' vs ');
-  parts.push(`<text x="${((px0+px1)/2).toFixed(2)}" y="${(yBase+15*PT+FS_TICK+FS_LABEL).toFixed(2)}" text-anchor="middle" font-size="${FS_LABEL.toFixed(1)}" font-weight="bold" fill="var(--ink)" font-family="var(--figfont)">Relative ${esc(names)} Similarity</text>`);
+  // No x-axis label: the notebook figure (figure3_4b_alt_models_native_vggcurve.ipynb) has none.
 }
 
 const VIEWBOX = (() => {
   const x0 = FX(AX.left.x0) - 96*PT;
-  // room for the right panel's x-label, which is centred on the panel and
-  // overhangs its right edge at 28pt
-  const x1 = FX(AX.right.x1) + 104*PT;
+  // room for the right panel's last tick label, which overhangs its right edge
+  const x1 = FX(AX.right.x1) + 40*PT;
   const y0 = FY(ROW_Y[0].left.y1) - 12*PT;
-  const y1 = FY(ROW_Y[2].left.y0) + 15*PT + FS_TICK + FS_LABEL + 12*PT;
+  const y1 = FY(ROW_Y[2].left.y0) + 7*PT + FS_TICK + 16*PT;
   return { x0, y0, w: x1-x0, h: y1-y0 };
 })();
 
