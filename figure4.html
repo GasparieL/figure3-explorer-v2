@@ -266,6 +266,9 @@ const MODEL_COLOR = { IT:'#49a791', alexnet:'#D98545', cornet_s_dec:'#E8B86D' };
 // purple; 4d draws VGG-16's two-stage curve teal, dashed. Overlay mode (not in
 // the notebooks) keeps the per-model colours so the lines can be told apart.
 const FIG4_COLOR = '#A283B3', FIG4D_FIT_COLOR = '#49a791';
+// VGG-16 IT keeps Figure 4's purple; the alternative models keep their paper
+// colours (AlexNet orange, CORnet-S gold), in every view.
+const FIG4_MODEL_COLOR = { IT: FIG4_COLOR, alexnet: MODEL_COLOR.alexnet, cornet_s_dec: MODEL_COLOR.cornet_s_dec };
 const FRAME_COLOR = FIG4_COLOR, MIDDLE_FACE = '#f8f8f8';
 const SIDE_W = 0.20, SIDE_S = 0.02;
 const MID_W  = 0.10, MID_S  = 0.01;
@@ -532,10 +535,10 @@ const VIEWBOX=(()=>{ const x0=FX(AX.left.x0)-160*PT,   // two-line y label reach
 function figureSVG(models, compareColors){
   const cfg=cfgFor(currentPanel), parts=[];
   const datas=models.map(m=>({ model:m,
-    color: models.length>1 ? MODEL_COLOR[m] : FIG4_COLOR,
-    frame: models.length>1 ? MODEL_COLOR[m] : FIG4_COLOR,
-    fitColor: models.length>1 ? MODEL_COLOR[m]
-            : (currentPanel==='non_distractor' ? FIG4D_FIT_COLOR : FIG4_COLOR),
+    color: FIG4_MODEL_COLOR[m],
+    frame: FIG4_MODEL_COLOR[m],
+    fitColor: models.length>1 ? FIG4_MODEL_COLOR[m]
+            : (currentPanel==='non_distractor' ? FIG4D_FIT_COLOR : FIG4_MODEL_COLOR[m]),
     row:build(currentPanel,currentPart,m) }));
   for(const side of ['left','middle','right']) renderPanel(datas,cfg,side,parts);
   for(const side of ['left','middle','right']){
@@ -581,7 +584,7 @@ const AXES=[{key:'rescaled',label:'Rescaled'},{key:'native',label:'Native'}];
 const VIEWS=[{key:'single',label:'Single'},{key:'sidebyside',label:'Side by side'},{key:'overlay',label:'Overlay'}];
 
 function colHTML(title, models, compareColors){
-  const sw=models.map(m=>`<span class="swatch" style="background:${models.length>1?MODEL_COLOR[m]:FIG4_COLOR}"></span>`).join('');
+  const sw=models.map(m=>`<span class="swatch" style="background:${FIG4_MODEL_COLOR[m]}"></span>`).join('');
   return `<div class="figcol"><h3>${sw}${esc(title)}</h3>${figureSVG(models,compareColors)}</div>`;
 }
 
@@ -632,7 +635,7 @@ function renderRescaleTable(){
       const r=RESCALE_ROW[`${panel}|${currentPart}|${currentModel}|${side}`];
       if(!r) continue;
       rows.push(`<tr>
-        <td><span class="swatch" style="background:${MODEL_COLOR[currentModel]}"></span>${esc(PANEL_CFG[panel].label)}</td>
+        <td><span class="swatch" style="background:${FIG4_MODEL_COLOR[currentModel]}"></span>${esc(PANEL_CFG[panel].label)}</td>
         <td>${side}</td>
         <td class="num">${r.n.toLocaleString()}</td>
         <td class="num">${rng4(r.native_min,r.native_max)}</td>
@@ -665,7 +668,7 @@ function renderNullTable(){
         if(!r) continue;
         const sig=!r.is_reference&&r.p_value_one_sided_greater<0.05;
         rows.push(`<tr class="${r.is_reference?'ref':''}">
-          <td><span class="swatch" style="background:${MODEL_COLOR[m]}"></span>${esc(MODEL_LABEL[m])}${r.is_reference?' · reference':''}</td>
+          <td><span class="swatch" style="background:${FIG4_MODEL_COLOR[m]}"></span>${esc(MODEL_LABEL[m])}${r.is_reference?' · reference':''}</td>
           <td class="num">${r.empirical_r2.toFixed(4)}</td>
           <td class="num">${r.null_r2_median.toFixed(4)}</td>
           <td class="num">${r.empirical_percentile_in_null.toFixed(1)}</td>
@@ -700,7 +703,7 @@ function renderRangeTable(){
       const r=NATIVE_ROW[`${panel}|${currentPart}|${currentModel}|${side}`];
       if(!r) continue;
       rows.push(`<tr>
-        <td><span class="swatch" style="background:${MODEL_COLOR[currentModel]}"></span>${esc(PANEL_CFG[panel].label)}</td>
+        <td><span class="swatch" style="background:${FIG4_MODEL_COLOR[currentModel]}"></span>${esc(PANEL_CFG[panel].label)}</td>
         <td>${side}</td>
         <td class="num">${r.n.toLocaleString()}</td>
         <td class="num">${rng4(r.native_min,r.native_max)}</td>
