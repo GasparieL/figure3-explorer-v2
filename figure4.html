@@ -260,7 +260,13 @@ const DATA = {"models":["IT","alexnet","cornet_s_dec"],"partitions":["Experiment
 
 const MODEL_LABEL = { IT:'VGG16 IT', alexnet:'AlexNet', cornet_s_dec:'CORnet-S decoder' };
 const MODEL_COLOR = { IT:'#49a791', alexnet:'#D98545', cornet_s_dec:'#E8B86D' };   // paper colours
-const FRAME_COLOR = '#49a791', MIDDLE_FACE = '#f8f8f8';
+// The Figure 4 notebooks (figure4c / figure4d_4b_alt_models_native_vggcurve.ipynb)
+// draw every model's data, band and middle frame in Figure 4's purple
+// (get_color_for_data_type -> '#A283B3'). 4c draws its |x| fit solid in the same
+// purple; 4d draws VGG-16's two-stage curve teal, dashed. Overlay mode (not in
+// the notebooks) keeps the per-model colours so the lines can be told apart.
+const FIG4_COLOR = '#A283B3', FIG4D_FIT_COLOR = '#49a791';
+const FRAME_COLOR = FIG4_COLOR, MIDDLE_FACE = '#f8f8f8';
 const SIDE_W = 0.20, SIDE_S = 0.02;
 const MID_W  = 0.10, MID_S  = 0.01;
 
@@ -403,7 +409,17 @@ function build(panel, part, model){
   const out = { n: rec.n, sides:{}, middle: rollingAvg(x,y,tid,0,x.length,MID_W,MID_S), curve };
   for (const side of ['left','right']){
     const lo = side==='left' ? 0 : split, hi = side==='left' ? split : x.length;
-    const roll = rollingAvg(x,y,tid,lo,hi,SIDE_W,SIDE_S);
+    // 4c (figure4c): each side's own 20%/2% rolling average.
+    // 4d (figure4d_4b create_single_side_plot_simple): the side panels show the
+    // MIDDLE panel's 10%/1% rolling average split at 0, not a per-side average.
+    let roll;
+    if (panel === 'non_distractor'){
+      const m = out.middle, keep = m.x.map(v => side==='left' ? v <= 0 : v > 0);
+      const pick = a => a.filter((_,i)=>keep[i]);
+      roll = { x:pick(m.x), y:pick(m.y), err:pick(m.err), tids:pick(m.tids), win:m.win };
+    } else {
+      roll = rollingAvg(x,y,tid,lo,hi,SIDE_W,SIDE_S);
+    }
     // The curve is VGG-16's, so it is drawn over VGG-16's own domain in every
     // column -- see refSideDomain. For the IT column this is identical to the
     // old per-column rule, so VGG-16's published line is unchanged.
@@ -413,7 +429,11 @@ function build(panel, part, model){
     if (currentAxis === 'native' && model !== REFERENCE && roll.x.length)
       dom = [Math.min(...roll.x), Math.max(...roll.x)];
     let fit = null;
-    if (dom){
+    // 4d native (and VGG-16's own panel): the notebook evaluates VGG-16's curve
+    // at exactly this panel's middle rolling-average x on this side.
+    if (panel === 'non_distractor' && (currentAxis === 'native' || model === REFERENCE) && roll.x.length){
+      fit = { x: roll.x.slice(), y: roll.x.map(curve) };
+    } else if (dom){
       const px=[],py=[];
       for(let i=0;i<100;i++){ const t=i/99, xv=dom[0]+t*(dom[1]-dom[0]); px.push(xv); py.push(curve(xv)); }
       fit={x:px,y:py};
@@ -469,7 +489,7 @@ function renderPanel(datas, cfg, side, parts){
       const fitStyle=dashed
         ? `stroke-width="${6*PT}" stroke-opacity="0.8" stroke-dasharray="${3.7*6*PT} ${1.6*6*PT}" stroke-linecap="butt"`
         : `stroke-width="${LW_MODEL}" stroke-linecap="round"`;
-      if(f) parts.push(`<polyline points="${f.x.map((v,i)=>`${S.sx(v).toFixed(2)},${S.sy(f.y[i]).toFixed(2)}`).join(' ')}" fill="none" stroke="${d.color}" ${fitStyle} stroke-linejoin="round"/>`);
+      if(f) parts.push(`<polyline points="${f.x.map((v,i)=>`${S.sx(v).toFixed(2)},${S.sy(f.y[i]).toFixed(2)}`).join(' ')}" fill="none" stroke="${d.fitColor}" ${fitStyle} stroke-linejoin="round"/>`);
     }
   }
   parts.push(`</g>`);
@@ -512,8 +532,10 @@ const VIEWBOX=(()=>{ const x0=FX(AX.left.x0)-160*PT,   // two-line y label reach
 function figureSVG(models, compareColors){
   const cfg=cfgFor(currentPanel), parts=[];
   const datas=models.map(m=>({ model:m,
-    color:MODEL_COLOR[m],
-    frame:MODEL_COLOR[m],
+    color: models.length>1 ? MODEL_COLOR[m] : FIG4_COLOR,
+    frame: models.length>1 ? MODEL_COLOR[m] : FIG4_COLOR,
+    fitColor: models.length>1 ? MODEL_COLOR[m]
+            : (currentPanel==='non_distractor' ? FIG4D_FIT_COLOR : FIG4_COLOR),
     row:build(currentPanel,currentPart,m) }));
   for(const side of ['left','middle','right']) renderPanel(datas,cfg,side,parts);
   for(const side of ['left','middle','right']){
@@ -559,7 +581,7 @@ const AXES=[{key:'rescaled',label:'Rescaled'},{key:'native',label:'Native'}];
 const VIEWS=[{key:'single',label:'Single'},{key:'sidebyside',label:'Side by side'},{key:'overlay',label:'Overlay'}];
 
 function colHTML(title, models, compareColors){
-  const sw=models.map(m=>`<span class="swatch" style="background:${MODEL_COLOR[m]}"></span>`).join('');
+  const sw=models.map(m=>`<span class="swatch" style="background:${models.length>1?MODEL_COLOR[m]:FIG4_COLOR}"></span>`).join('');
   return `<div class="figcol"><h3>${sw}${esc(title)}</h3>${figureSVG(models,compareColors)}</div>`;
 }
 
